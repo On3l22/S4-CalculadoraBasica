@@ -1,4 +1,7 @@
-using System.Globalization;
+ï»¿using System.Globalization;
+using System;
+using System.Windows.Forms;
+using System.Drawing;
 
 namespace S4_Calculadora
 {
@@ -9,7 +12,7 @@ namespace S4_Calculadora
         private decimal? firstOperand = null;
         private char? currentOperator = null;
         private bool resultShown = false;
-        private const int MaxLength = 20;
+        private const int MaxLength = 12; // âœ… Requisito 8: MÃ¡ximo 12 dÃ­gitos
         private readonly CultureInfo ci = CultureInfo.InvariantCulture;
 
         public Interfaz()
@@ -17,11 +20,14 @@ namespace S4_Calculadora
             InitializeComponent();
             WireEvents();
             UpdateDisplay();
+
+            // âœ… NUEVO: ValidaciÃ³n de teclado directo (solo nÃºmeros y punto)
+            txBox_Result.KeyPress += TxBox_Result_KeyPress;
         }
 
         private void WireEvents()
         {
-            // Números
+            // NÃºmeros
             btn0.Click += Number_Click;
             btn1.Click += Number_Click;
             btn2.Click += Number_Click;
@@ -48,12 +54,28 @@ namespace S4_Calculadora
             btn_Result.Click += Result_Click;
         }
 
+        // âœ… Validar ingreso por teclado
+        private void TxBox_Result_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            if (char.IsControl(e.KeyChar)) return;
+
+            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Ignorar todo excepto nÃºmeros o punto
+                return;
+            }
+
+            if (e.KeyChar == '.' && txBox_Result.Text.Contains("."))
+            {
+                e.Handled = true; // No permitir dos puntos decimales
+            }
+        }
+
         private void Number_Click(object? sender, EventArgs e)
         {
             if (sender is not Button btn) return;
             string digit = btn.Text;
 
-            // Si acabamos de mostrar un resultado y no hay operador, empezar nuevo número
             if (resultShown && currentOperator == null)
             {
                 currentInput = "";
@@ -63,7 +85,6 @@ namespace S4_Calculadora
 
             if (currentInput.Length >= MaxLength) return;
 
-            // Evitar múltiples ceros a la izquierda
             if (currentInput == "0")
             {
                 if (digit == "0") return;
@@ -89,7 +110,7 @@ namespace S4_Calculadora
             if (currentInput.Contains(".")) return;
 
             if (currentInput == "")
-                currentInput = "0.";
+                currentInput = "0."; // âœ… Requisito 3: no iniciar con punto
             else
                 currentInput += ".";
 
@@ -101,18 +122,16 @@ namespace S4_Calculadora
             if (sender is not Button btn) return;
             char op = btn.Text[0];
 
-            // Si no hay nada para operar, pero sí hay resultado mostrado, usar ese resultado como primer operando
-            if (string.IsNullOrEmpty(currentInput) && firstOperand == null && resultShown)
-            {
-                if (decimal.TryParse(txBox_Result.Text, NumberStyles.Number, ci, out var r))
-                    firstOperand = r;
-            }
+            // âœ… Requisito 5: ignorar operadores consecutivos
+            if (string.IsNullOrEmpty(currentInput) && firstOperand != null)
+                return;
 
-            // Si no hay primer operando pero sí entrada, fijarla
+            if (string.IsNullOrEmpty(currentInput) && firstOperand == null)
+                return;
+
             if (firstOperand == null)
             {
-                if (string.IsNullOrEmpty(currentInput)) return;
-                if (!decimal.TryParse(currentInput, NumberStyles.Number, ci, out var parsed)) return;
+                decimal.TryParse(currentInput, NumberStyles.Number, ci, out var parsed);
                 firstOperand = parsed;
                 currentInput = "";
                 currentOperator = op;
@@ -121,28 +140,24 @@ namespace S4_Calculadora
                 return;
             }
 
-            // Si ya hay primer operando y no hay entrada actual -> cambiar operador
-            if (string.IsNullOrEmpty(currentInput))
+            if (!string.IsNullOrEmpty(currentInput))
             {
-                currentOperator = op;
-                return;
-            }
-
-            // Si hay ambos, calcular encadenando
-            if (!decimal.TryParse(currentInput, NumberStyles.Number, ci, out var second)) return;
-            try
-            {
-                firstOperand = Compute(firstOperand.Value, second, currentOperator.Value);
-                // Mostrar resultado parcial y preparar siguiente operación
-                txBox_Result.Text = firstOperand.Value.ToString(ci);
-                currentInput = "";
-                currentOperator = op;
-                resultShown = true;
-            }
-            catch (DivideByZeroException)
-            {
-                txBox_Result.Text = "Error: división por cero";
-                ClearAllState();
+                if (decimal.TryParse(currentInput, NumberStyles.Number, ci, out var second))
+                {
+                    try
+                    {
+                        firstOperand = Compute(firstOperand.Value, second, currentOperator.Value);
+                        txBox_Result.Text = firstOperand.Value.ToString(ci);
+                        currentInput = "";
+                        currentOperator = op;
+                        resultShown = true;
+                    }
+                    catch (DivideByZeroException)
+                    {
+                        txBox_Result.Text = "Error: divisiÃ³n por cero";
+                        ClearAllState();
+                    }
+                }
             }
         }
 
@@ -150,11 +165,8 @@ namespace S4_Calculadora
         {
             if (currentOperator == null) return;
 
-            // Si no hay entrada secundaria, intentar usar primer operando como segundo (ej: 5 + = -> 10)
             if (string.IsNullOrEmpty(currentInput))
-            {
                 currentInput = firstOperand?.ToString(ci) ?? "0";
-            }
 
             if (!decimal.TryParse(currentInput, NumberStyles.Number, ci, out var second)) return;
 
@@ -162,9 +174,10 @@ namespace S4_Calculadora
             {
                 decimal left = firstOperand ?? 0m;
                 var result = Compute(left, second, currentOperator.Value);
+
+                // âœ… Con decimal no existe Infinity ni NaN, solo verificamos si hubo overflow o divisiÃ³n por cero antes
                 txBox_Result.Text = result.ToString(ci);
 
-                // Preparar estado para siguiente entrada (permitir continuar operando con resultado)
                 currentInput = result.ToString(ci);
                 firstOperand = null;
                 currentOperator = null;
@@ -172,34 +185,15 @@ namespace S4_Calculadora
             }
             catch (DivideByZeroException)
             {
-                txBox_Result.Text = "Error: división por cero";
+                txBox_Result.Text = "Error: divisiÃ³n por cero";
                 ClearAllState();
             }
-        }
-
-        private void Limp_Click(object? sender, EventArgs e)
-        {
-            ClearAllState();
-            UpdateDisplay();
-        }
-
-        private void Elim_Click(object? sender, EventArgs e)
-        {
-            // Borrar último carácter del input actual
-            if (!string.IsNullOrEmpty(currentInput))
+            catch (OverflowException)
             {
-                currentInput = currentInput.Length == 1 ? "" : currentInput[..^1];
-                if (currentInput == "-" || currentInput == "+") currentInput = "";
-                UpdateDisplay();
-                return;
+                txBox_Result.Text = "Error: resultado demasiado grande";
+                ClearAllState();
             }
 
-            // Si no hay input, eliminar operador pendiente
-            if (currentOperator != null)
-            {
-                currentOperator = null;
-                UpdateDisplay();
-            }
         }
 
         private decimal Compute(decimal a, decimal b, char op)
@@ -214,20 +208,37 @@ namespace S4_Calculadora
             };
         }
 
-        private void UpdateDisplay()
+        private void Elim_Click(object? sender, EventArgs e)
         {
             if (!string.IsNullOrEmpty(currentInput))
             {
+                currentInput = currentInput.Length == 1 ? "" : currentInput[..^1];
+                if (string.IsNullOrEmpty(currentInput)) txBox_Result.Text = "0"; // âœ… Requisito 9
+                else UpdateDisplay();
+                return;
+            }
+
+            if (currentOperator != null)
+            {
+                currentOperator = null;
+                UpdateDisplay();
+            }
+        }
+
+        private void Limp_Click(object? sender, EventArgs e)
+        {
+            ClearAllState();
+            UpdateDisplay();
+        }
+
+        private void UpdateDisplay()
+        {
+            if (!string.IsNullOrEmpty(currentInput))
                 txBox_Result.Text = currentInput;
-            }
             else if (firstOperand != null)
-            {
                 txBox_Result.Text = firstOperand.Value.ToString(ci);
-            }
             else
-            {
                 txBox_Result.Text = "0";
-            }
         }
 
         private void ClearAllState()
@@ -236,21 +247,6 @@ namespace S4_Calculadora
             firstOperand = null;
             currentOperator = null;
             resultShown = false;
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Interfaz_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
-        {
-
         }
     }
 }

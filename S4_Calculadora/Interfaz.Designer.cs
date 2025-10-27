@@ -68,7 +68,7 @@
             label1.Size = new Size(126, 31);
             label1.TabIndex = 0;
             label1.Text = "Calculadora";
-            label1.Click += label1_Click;
+          //  label1.Click += label1_Click;
             // 
             // txBox_Result
             // 
@@ -173,7 +173,7 @@
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
             tableLayoutPanel1.Size = new Size(544, 445);
             tableLayoutPanel1.TabIndex = 4;
-            tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
+          //  tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
             // 
             // btn_Mult
             // 
@@ -365,7 +365,7 @@
             Controls.Add(label1);
             Name = "Interfaz";
             Text = "Interfaz";
-            Load += Interfaz_Load;
+          //  Load += Interfaz_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             panel2.ResumeLayout(false);

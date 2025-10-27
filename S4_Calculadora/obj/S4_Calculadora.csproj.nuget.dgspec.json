@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\alexi\\Documents\\PROY_C#\\S4\\S4_Calculadora\\S4_Calculadora\\S4_Calculadora.csproj": {}
+    "C:\\Users\\HP_15Tq\\Documents\\7d\\Calculadora\\S4-CalculadoraBasica\\S4_Calculadora\\S4_Calculadora.csproj": {}
   },
   "projects": {
-    "C:\\Users\\alexi\\Documents\\PROY_C#\\S4\\S4_Calculadora\\S4_Calculadora\\S4_Calculadora.csproj": {
+    "C:\\Users\\HP_15Tq\\Documents\\7d\\Calculadora\\S4-CalculadoraBasica\\S4_Calculadora\\S4_Calculadora.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\alexi\\Documents\\PROY_C#\\S4\\S4_Calculadora\\S4_Calculadora\\S4_Calculadora.csproj",
+        "projectUniqueName": "C:\\Users\\HP_15Tq\\Documents\\7d\\Calculadora\\S4-CalculadoraBasica\\S4_Calculadora\\S4_Calculadora.csproj",
         "projectName": "S4_Calculadora",
-        "projectPath": "C:\\Users\\alexi\\Documents\\PROY_C#\\S4\\S4_Calculadora\\S4_Calculadora\\S4_Calculadora.csproj",
-        "packagesPath": "C:\\Users\\alexi\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\alexi\\Documents\\PROY_C#\\S4\\S4_Calculadora\\S4_Calculadora\\obj\\",
+        "projectPath": "C:\\Users\\HP_15Tq\\Documents\\7d\\Calculadora\\S4-CalculadoraBasica\\S4_Calculadora\\S4_Calculadora.csproj",
+        "packagesPath": "C:\\Users\\HP_15Tq\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\HP_15Tq\\Documents\\7d\\Calculadora\\S4-CalculadoraBasica\\S4_Calculadora\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\alexi\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\HP_15Tq\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
