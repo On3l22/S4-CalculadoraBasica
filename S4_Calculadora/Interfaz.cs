@@ -12,7 +12,7 @@ namespace S4_Calculadora
         private decimal? firstOperand = null;
         private char? currentOperator = null;
         private bool resultShown = false;
-        private const int MaxLength = 12; // ✅ Requisito 8: Máximo 12 dígitos
+        private const int MaxLength = 12; // maximo 12 digitos
         private readonly CultureInfo ci = CultureInfo.InvariantCulture;
 
         public Interfaz()
@@ -21,7 +21,7 @@ namespace S4_Calculadora
             WireEvents();
             UpdateDisplay();
 
-            // ✅ NUEVO: Validación de teclado directo (solo números y punto)
+            //Validación de teclado directo 
             txBox_Result.KeyPress += TxBox_Result_KeyPress;
         }
 
@@ -54,7 +54,7 @@ namespace S4_Calculadora
             btn_Result.Click += Result_Click;
         }
 
-        // ✅ Validar ingreso por teclado
+        //validar ingreso por teclado
         private void TxBox_Result_KeyPress(object? sender, KeyPressEventArgs e)
         {
             if (char.IsControl(e.KeyChar)) return;
@@ -110,7 +110,7 @@ namespace S4_Calculadora
             if (currentInput.Contains(".")) return;
 
             if (currentInput == "")
-                currentInput = "0."; // ✅ Requisito 3: no iniciar con punto
+                currentInput = "0."; //no iniciar con punto
             else
                 currentInput += ".";
 
@@ -122,7 +122,7 @@ namespace S4_Calculadora
             if (sender is not Button btn) return;
             char op = btn.Text[0];
 
-            // ✅ Requisito 5: ignorar operadores consecutivos
+            // ignorar operadores consecutivos
             if (string.IsNullOrEmpty(currentInput) && firstOperand != null)
                 return;
 
@@ -175,7 +175,6 @@ namespace S4_Calculadora
                 decimal left = firstOperand ?? 0m;
                 var result = Compute(left, second, currentOperator.Value);
 
-                // ✅ Con decimal no existe Infinity ni NaN, solo verificamos si hubo overflow o división por cero antes
                 txBox_Result.Text = result.ToString(ci);
 
                 currentInput = result.ToString(ci);
